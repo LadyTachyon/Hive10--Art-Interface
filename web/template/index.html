@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial scale=1.0">
+    <link rel="icon" type="image/png" href="/styling/images/Trait_crafted_smiles.png">
+    <title>Art-decoder</title>
+    <link rel="stylesheet" href="/styling/style.css">
+  </head>
+  <body>
+    <form action="/decoder" method="POST" class="app-shell">
+      <aside class="sidebar" aria-label="Controls">
+        <header class="brand">
+          <h1>Art Decoder</h1>
+        </header>
+
+        <fieldset class="radio-group">
+          <legend>Mode</legend>
+          <div class="mode-options">
+            <label class="toggle-btn">
+              <input type="radio" name="mode" value="decode" {{if or (eq .Mode "decode") (eq .Mode "")}} checked{{end}}>
+              <span class="box">Decode</span>
+            </label>
+            
+            <label class="toggle-btn">
+              <input type="radio" name="mode" value="encode" {{if eq .Mode "encode"}} checked{{end}}>
+              <span class="box">Encode</span>
+            </label>
+          </div>
+        </fieldset>
+
+        <label class="checkbox-btn">
+          <input type="checkbox" name="recursive" value="true" {{if .Recursive}} checked{{end}}>
+          <span class="checkbox-box">Recursive</span>
+        </label>
+
+        <div class="zoom-control">
+          <label for="zoom-slider">Zoom</label>
+          <input type="range" id="zoom-slider" min="8" max="24" value="12">
+        </div>
+
+        <div class="action-row">
+          <button type="submit" class="submit-btn">Submit</button>
+           <button type="clear" id="clear-btn" class="clear-btn">Clear</button>
+        </div>
+
+        <footer class="sidebar-footer" aria-label="Repository links">
+          <a href="https://github.com/LadyTachyon/"
+              class="sidebar-link"
+              target="_blank"
+              rel="noopener noreferrer">
+              <img src="/styling/images/github.svg" alt="" class="nav-icon" aria-hidden="true">
+              <span>Github</span>
+          </a>
+          <a href="https://gitea.kood.tech/Claudia-Komaroff/"
+              class="sidebar-link"
+              target="_blank"
+              rel="noopener noreferrer">
+              <img src="/styling/images/gitea.svg" alt="" class="nav-icon" aria-hidden="true">
+              <span>Gitea</span>
+          </a>
+        </footer>
+      </aside>
+
+      <main class="workspace">
+        <div class="split-layout">
+          <section class="panel" aria-labelledby="input-label">
+            <label id="input-label" for="encoded_text">Input</label>
+            <textarea id="encoded_text"
+                      name="encoded_text"
+                      placeholder="Paste the text here, and select either Encode or Decode"
+                      required>{{.Input}}</textarea>
+          </section>
+
+          <section class="panel" aria-labelledby="result_heading">
+            <div class="output-header">
+              <span id="result-heading" class="panel-heading">Result</span>
+              <div class="copy-wrapper">
+                <button type="button" id="copy-btn" class="copy-btn" aria-label="Copy to clipboard">
+                  <img src="/styling/images/copy.svg" alt="" class="nav-icon" aria-hidden="true">
+                </button>
+                <span id="copy-toast" class="copy-toast" role="status" aria-live="polite">Copied to clipboard!</span>
+              </div>
+            </div>
+
+            <output class="output-region" for="encoded_text">
+              {{if .Error}}
+              <div class="error">
+                <strong>Error:</strong> {{.Error}}
+              </div>
+              {{else if .Result}}
+              <pre id="art-output">{{.Result}}</pre>
+              {{else}}
+              <div class="empty-state">Output will appear here</div>
+              {{end}}
+            </output>
+          </section>
+        </div>
+      </main>
+    </form>
+
+    <script>
+     
+      document.getElementById('zoom-slider').addEventListener('input', function(e) {
+        const pre = document.getElementById('art-output');
+        if (pre) {
+          pre.style.fontSize = e.target.value + 'px';
+        }
+      });
+
+      document.getElementById('clear-btn').addEventListener('click', function () {
+            const input = document.getElementById('encoded_text');
+            const outputRegion = document.querySelector('.output-region');
+
+            if (input) {
+                input.value = '';
+                input.focus();
+            }
+
+            if (outputRegion) {
+                outputRegion.innerHTML = '<div class="empty-state">Output will appear here</div>';
+            }
+        });
+
+        const copyBtn = document.getElementById('copy-btn');
+        const copyToast = document.getElementById('copy-toast');
+        let copyTimer;
+
+
+        if (copyBtn) {
+            copyBtn.addEventListener('click', async () => {
+                const pre = document.getElementById('art-output');
+                if (!pre || !pre.textContent) return;
+
+                const text = pre.textContent;
+                try {
+                    await navigator.clipboard.writeText(text);
+                } catch {
+                    const ta = document.createElement('textarea');
+                    ta.value = text;
+                    ta.style.position = 'fixed';
+                    ta.style.opacity = '0';
+                    document.body.appendChild(ta);
+                    ta.select();
+                    document.execCommand('copy');
+                    document.body.removeChild(ta);
+                }
+
+                copyBtn.classList.add('copied');
+                copyBtn.setAttribute('aria-label', 'Copied');
+                if (copyToast) {
+                  copyToast.classList.add('show')
+                }
+
+                clearTimeout(copyTimer);
+                copyTimer = setTimeout(() => {
+                    copyBtn.classList.remove('copied');
+                    copyBtn.setAttribute('aria-label', 'Copy to clipboard');
+                    if (copyToast) {
+                      copyToast.classList.remove('show');
+                    }
+                }, 1200);
+            });
+        }
+    </script>
+  </body>
+</html>
