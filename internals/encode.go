@@ -39,7 +39,6 @@ func RecursiveEncode(input string) (string, error) {
 	return bestResult, nil
 }
 
-
 // encodeStep performs a sinhle pass of RLE compression.
 // It otimises by only wrapping runs that strictly save characters.
 func encodeStep(input string) string {
