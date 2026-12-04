@@ -109,7 +109,7 @@ body {
     margin: 0;
 }
 
-@media(max-width: 900px) {
+@media(max-width: 1200px) {
     .split-layout {
         grid-template-columns: minmax(0, 1fr);
         grid-template-rows: repeat(2, minmax(0, 1fr));
@@ -211,6 +211,8 @@ pre,
 textarea {
     background-color: var(--bg-control);
     color: var(--text);
+    white-space: pre;
+    overflow: auto;
     resize: none;
     outline: none;
     transition: border-color 0.05s ease;
