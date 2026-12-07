@@ -8,7 +8,7 @@ import (
 	"strings"
 )
 
-const maxOutputSize = 1 << 32
+const maxOutputSize = 20000
 
 var groupRe = regexp.MustCompile(`\[(\d+) ([^\[\]]*)\]`)
 
