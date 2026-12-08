@@ -1,3 +1,5 @@
+// Package web provides HTTP handles, routing, and template rendering
+// for the Art Decoder user interface
 package web
 
 import (
@@ -7,6 +9,8 @@ import (
 	"interface/internals"
 )
 
+// PageData holds the form state, output, and error messages passed
+// to the UI template.
 type PageData struct {
 	Input		string
 	Result		template.HTML
@@ -15,7 +19,9 @@ type PageData struct {
 	Recursive	bool
 }
 
+// SetupRoutes registers static asset and page handlers on mux.
 func SetupRoutes(mux *http.ServeMux) {
+	// Strip the /styling/ prefix so requests map directly to files under web/styling
 	fs := http.FileServer(http.Dir("web/styling"))
 	mux.Handle("/styling/", http.StripPrefix("/styling/", fs))
 
@@ -24,6 +30,7 @@ func SetupRoutes(mux *http.ServeMux) {
 }
 
 func handleIndex(w http.ResponseWriter, r *http.Request) {
+	// ServeMux matches subtrees for "/", so reject non-root paths explicitly.
 	if r.URL.Path != "/" {
 		http.NotFound(w, r)
 		return
@@ -94,6 +101,7 @@ func handleDecoder(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	// Return 202 accepted to match the endpoint specification for valid requests.
 	w.WriteHeader(http.StatusAccepted)
 	data.Result = template.HTML(output)
 	_ = tmpl.Execute(w, data)
