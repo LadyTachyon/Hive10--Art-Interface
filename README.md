@@ -25,14 +25,14 @@ Through Gitea:
 ```bash
 git clone https://gitea.kood.tech/Claudia-Komaroff/interface.git
 cd interface
-go build -o art-interface .
+make all
 ```
 
 Through Github:
 ```bash
 git clone https://github.com/LadyTachyon/Hive10--Art-Interface.git
 cd decoder
-go build -o art-decoder .
+make all
 ```
 
 ## Usage {#use}

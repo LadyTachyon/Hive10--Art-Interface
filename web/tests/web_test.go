@@ -153,15 +153,15 @@ func TestDecoderEndpoint(t *testing.T) {
 
 	t.Run("POST /decoder malformed input returns 400 Bad Request", func(t *testing.T) {
 		testCases := []struct {
-			name		string
-			mode		string
-			recursive	string
-			input		string
+			name      string
+			mode      string
+			recursive string
+			input     string
 		}{
 			{
-				name:	"unbalanced bracket in decode",
-				mode:	"decode",
-				input:	"[5 a",
+				name:  "unbalanced bracket in decode",
+				mode:  "decode",
+				input: "[5 a",
 			},
 			{
 				name:  "nested brackets in non-recursive decode",

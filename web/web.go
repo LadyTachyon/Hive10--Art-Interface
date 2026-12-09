@@ -12,11 +12,11 @@ import (
 // PageData holds the form state, output, and error messages passed
 // to the UI template.
 type PageData struct {
-	Input		string
-	Result		template.HTML
-	Error		string
-	Mode		string
-	Recursive	bool
+	Input     string
+	Result    template.HTML
+	Error     string
+	Mode      string
+	Recursive bool
 }
 
 // SetupRoutes registers static asset and page handlers on mux.
@@ -89,9 +89,9 @@ func handleDecoder(w http.ResponseWriter, r *http.Request) {
 	}
 
 	data := PageData{
-		Input:		input,
-		Mode:		mode,
-		Recursive:	recursive,
+		Input:     input,
+		Mode:      mode,
+		Recursive: recursive,
 	}
 
 	if err != nil {
