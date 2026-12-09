@@ -1,12 +1,9 @@
 BINARY_NAME := art-interface
 GO := go
 
-.PHONY: all run build test test-verbose fmt vet clean
+.PHONY: all build test check clean
 
-all: fmt vet test build
-
-run:
-	$(GO) run server.go
+all: check test build
 
 build:
 	$(GO) build -o $(BINARY_NAME) .
@@ -14,13 +11,8 @@ build:
 test:
 	$(GO) test ./...
 
-test-verbose:
-	$(GO) test -v ./...
-
-fmt:
+check:
 	$(GO) fmt ./...
-
-vet:
 	$(GO) vet ./...
 
 clean:
