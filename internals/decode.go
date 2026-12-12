@@ -1,4 +1,5 @@
-// internals package provides the core encoding and decoding logic for the art-decoder.
+// internals package implements Run Length Encoding (RLE) expansion and
+// compression logic, including recursive nesting and output size bounds.
 package internals
 
 import (
@@ -8,12 +9,16 @@ import (
 	"strings"
 )
 
-const maxOutputSize = 200000
+// maxOutputSize caps the decoded output length (in bytes) to guard against
+// excessive memory allocation during standard or recursive expansion.
+const maxOutputSize = 50000
 
+// groupRe matches a single non-nested RLE group in the form of "[<count> <string>]".
 var groupRe = regexp.MustCompile(`\[(\d+) ([^\[\]]*)\]`)
 
-// Decode parses a strictly formatted RLE string and expands it.
-// It rejects any nested brackets and returns an error if the input is malformed.
+// Decode expands valid RLE groups in input and returns the resulting text.
+// It returns and error if the input is larger than maxOutputSize,
+// input contains unbalanced or nested brackets, or input has an empty repeatable string.
 func Decode(input string) (string, error) {
 	if len(input) > maxOutputSize {
 		return "", errors.New("decoded string too large")
@@ -35,8 +40,10 @@ func Decode(input string) (string, error) {
 	return expandGroups(input)
 }
 
-// RecursiveDecode handles nested groups by repeatedly expanding the innermost
-// brackets by excluding [ and ] from the payload.
+// RecursiveDecode repeatedly expands RLE groups in input until no valid groups
+// remain, supporting multi-level nested brackets and multi-pass decoding.
+// It retuns an error if the input is larger than maxOutputSize, input contains unbalanced
+// brackets, or input has an empty repeatable string.
 func RecursiveDecode(input string) (string, error) {
 	if len(input) > maxOutputSize {
 		return "", errors.New("decoded string too large")
@@ -68,8 +75,8 @@ func RecursiveDecode(input string) (string, error) {
 	return input, nil
 }
 
-// expandGroups replaces all matched RLE groups in s while tracking the
-// combined output length so total expansion never exceeds maxOutputSize
+// expandGroups replaces each matched RLE group in s with its repeated string
+// while tracking combined expansion size so total output length never exceeds maxOutputSize.
 func expandGroups(s string) (string, error) {
 	var combinedLen int
 	var stepErr error
@@ -107,6 +114,8 @@ func expandGroups(s string) (string, error) {
 	return result, nil
 }
 
+// validateCount parses coountStr as an unsigned base-10 integer and verifies it
+// fits safely within maxOutputSize, both alone and multiplied by strToRepeat
 func validateCount(countStr, strToRepeat string) (int, error) {
 	count, err := strconv.ParseUint(countStr, 10, 64)
 	if err != nil {

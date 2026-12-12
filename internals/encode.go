@@ -1,4 +1,5 @@
-// internals package provides the core encoding and decoding logic for the art-decoder.
+// internals package implements Run Length Encoding (RLE) expansion and
+// compression logic, including recursive nesting and output size bounds.
 package internals
 
 import (
@@ -7,8 +8,9 @@ import (
 	"strings"
 )
 
-// Encode converts raw text into an RLE string. It returns and error if the input
-// already contains brackets to prevent generating invalid RLE data.
+// Encode converts raw text into an RLE string using a single compression pass..
+// It returns and error if input already contains brackets to avoid producing ambiguous
+// or malformed RLE syntax.
 func Encode(input string) (string, error) {
 	if strings.ContainsAny(input, "[]") {
 		return "", errors.New("cannot encode strings containing brackets")
@@ -16,8 +18,9 @@ func Encode(input string) (string, error) {
 	return encodeStep(input), nil
 }
 
-// Recursive applies Encode repeatedly to compress repeating blocks of
-// already encoded text (e.g, [2 [6 a][6 b]]).
+// RecursiveEncode repeatedly applies RLE compression passes to input,
+// forming nested group such as "[2 [6 a][6 b]]" as long as each pass
+// strictly reduces the total string length.
 func RecursiveEncode(input string) (string, error) {
 	if strings.ContainsAny(input, "[]") {
 		return "", errors.New("cannot encode strings containing brackets")
@@ -25,7 +28,6 @@ func RecursiveEncode(input string) (string, error) {
 
 	bestResult := encodeStep(input)
 
-	// Keep encoding the result until the output stops shrinking.
 	for {
 		nextResult := encodeStep(bestResult)
 
@@ -39,8 +41,9 @@ func RecursiveEncode(input string) (string, error) {
 	return bestResult, nil
 }
 
-// encodeStep performs a sinhle pass of RLE compression.
-// It otimises by only wrapping runs that strictly save characters.
+// encodeStep performs a sinhle pass of RLE compression line by line, wrapping
+// repeated substrings in "[<count> <pattern>]" only when doing so shortens
+// the output compared to keeping the raw characters.
 func encodeStep(input string) string {
 	lines := strings.Split(input, "\n")
 
@@ -53,8 +56,6 @@ func encodeStep(input string) string {
 			bestPattern := string(line[i])
 			bestCount := 1
 
-			// Only look for patterns up to half the remaining length, as anything
-			// longer cannot repeat more than once.
 			for length := 1; length <= (len(line)-i)/2; length++ {
 				pattern := line[i : i+length]
 
@@ -75,7 +76,6 @@ func encodeStep(input string) string {
 				}
 
 				if count > 1 {
-					// Only encode if the compressed version is strictly shorter.
 					encodedStr := fmt.Sprintf("[%d %s]", count, pattern)
 					rawLen := count * length
 					savings := rawLen - len(encodedStr)

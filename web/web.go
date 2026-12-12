@@ -1,5 +1,5 @@
 // Package web provides HTTP handles, routing, and template rendering
-// for the Art Decoder user interface
+// for the Art Decoder browser interface
 package web
 
 import (
@@ -9,8 +9,8 @@ import (
 	"interface/internals"
 )
 
-// PageData holds the form state, output, and error messages passed
-// to the UI template.
+// PageData holds the input, mode options, decoded/encoded output, and error
+// state passed into the HTML template when rendering the interface.
 type PageData struct {
 	Input     string
 	Result    template.HTML
@@ -19,7 +19,7 @@ type PageData struct {
 	Recursive bool
 }
 
-// SetupRoutes registers static asset and page handlers on mux.
+// SetupRoutes attaches the "/" and "/decoder" handlers to the default HTTP mux.
 func SetupRoutes(mux *http.ServeMux) {
 	// Strip the /styling/ prefix so requests map directly to files under web/styling
 	fs := http.FileServer(http.Dir("web/styling"))
@@ -29,6 +29,7 @@ func SetupRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("/decoder", handleDecoder)
 }
 
+// handleIndex serves the main web interface on GET / with status 200 OK
 func handleIndex(w http.ResponseWriter, r *http.Request) {
 	// ServeMux matches subtrees for "/", so reject non-root paths explicitly.
 	if r.URL.Path != "/" {
@@ -49,6 +50,8 @@ func handleIndex(w http.ResponseWriter, r *http.Request) {
 	tmpl.Execute(w, PageData{Mode: "decode"})
 }
 
+// handleDecoder processes for submissions on POST /decoder, returning status
+// 202 Accepted for valid operations or 400 Bad Requestt on malformed input.
 func handleDecoder(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodPost {
 		http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
